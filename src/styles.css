@@ -1,0 +1,432 @@
+:root {
+  --accent: #6366f1;
+  --bar-bg: rgba(24, 24, 27, 0.94);
+  --bar-fg: #e4e4e7;
+  --bar-muted: #a1a1aa;
+  font-family: "Segoe UI Variable Text", "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
+  font-size: 13px;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+.app {
+  position: fixed;
+  inset: 0;
+  border-radius: 8px;
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  transition: outline-color 0.15s;
+}
+.app:hover:not(.through),
+.app.menu-open { outline-color: rgba(161, 161, 170, 0.5); }
+
+/* ---------- 上端のバー (ホバー時のみ) ---------- */
+.bar {
+  position: absolute;
+  z-index: 10;
+  top: 0; left: 0; right: 0;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px 0 12px;
+  background: var(--bar-bg);
+  color: var(--bar-fg);
+  border-radius: 8px 8px 0 0;
+  opacity: 0;
+  transition: opacity 0.15s;
+  user-select: none;
+}
+.app:hover .bar, .app.menu-open .bar { opacity: 1; }
+.app.through .bar { display: none; }
+
+.title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.title .page { color: var(--bar-muted); margin-left: 6px; }
+
+.num { font-variant-numeric: tabular-nums; color: var(--bar-muted); }
+
+.opacity { display: flex; align-items: center; gap: 6px; color: var(--bar-muted); }
+.opacity .num { width: 34px; }
+.opacity input { width: 90px; accent-color: var(--accent); }
+
+.group { display: flex; align-items: center; }
+
+button {
+  all: unset;
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 2px;
+  border-radius: 6px;
+  color: var(--bar-fg);
+  cursor: default;
+}
+button:hover { background: rgba(255, 255, 255, 0.1); }
+button.on { color: #a5b4fc; }
+button.close:hover { background: #e5484d; color: #fff; }
+button.num { min-width: 42px; font-size: 12px; }
+
+.icon { width: 16px; height: 16px; }
+
+/* ---------- 本文 ---------- */
+.content { position: absolute; inset: 0; }
+
+.pdf-root, .md-root {
+  height: 100%;
+  overflow: auto;
+  padding: 40px 16px 16px;
+  opacity: var(--content-opacity);
+}
+.pdf-root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.pdf-page { position: relative; flex: none; }
+.pdf-page canvas { display: block; }
+.dark .pdf-page canvas { filter: invert(1) hue-rotate(180deg); }
+.textLayer ::selection { background: rgba(99, 102, 241, 0.35); }
+
+/* Markdown のページ */
+.md-page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 40px;
+  border-radius: 4px;
+  background: #fff;
+  color: #1f2328;
+  line-height: 1.7;
+  font-size: 1em;
+  word-wrap: break-word;
+}
+.dark .md-page { background: #1c1c1f; color: #e4e4e7; }
+.erase .md-page { background: transparent; }
+
+.md-page h1, .md-page h2 { border-bottom: 1px solid rgba(128, 128, 128, 0.3); padding-bottom: 0.3em; }
+.md-page a { color: var(--accent); }
+.md-page img { max-width: 100%; }
+.md-page code {
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 0.9em;
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+  background: rgba(128, 128, 128, 0.15);
+}
+.md-page pre { padding: 14px 16px; border-radius: 6px; overflow: auto; background: rgba(128, 128, 128, 0.12); }
+.md-page pre code { padding: 0; background: none; }
+.md-page blockquote { margin: 0; padding: 0 1em; border-left: 3px solid rgba(128, 128, 128, 0.4); color: inherit; opacity: 0.8; }
+.md-page table { border-collapse: collapse; }
+.md-page th, .md-page td { border: 1px solid rgba(128, 128, 128, 0.35); padding: 6px 12px; }
+.md-page hr { border: none; border-top: 1px solid rgba(128, 128, 128, 0.3); }
+
+/* コードの色 (ライト / ダーク) */
+.hljs-keyword, .hljs-selector-tag, .hljs-built_in { color: #cf222e; }
+.hljs-string, .hljs-attr { color: #0a3069; }
+.hljs-comment { color: #6e7781; font-style: italic; }
+.hljs-number, .hljs-literal { color: #0550ae; }
+.hljs-title, .hljs-function { color: #8250df; }
+.dark .hljs-keyword, .dark .hljs-selector-tag, .dark .hljs-built_in { color: #ff7b72; }
+.dark .hljs-string, .dark .hljs-attr { color: #a5d6ff; }
+.dark .hljs-comment { color: #8b949e; }
+.dark .hljs-number, .dark .hljs-literal { color: #79c0ff; }
+.dark .hljs-title, .dark .hljs-function { color: #d2a8ff; }
+
+/* スクロールバー */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, 0.45); border-radius: 4px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+
+/* ---------- 空状態 ---------- */
+.empty {
+  position: absolute;
+  inset: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1.5px dashed rgba(161, 161, 170, 0.7);
+  border-radius: 8px;
+  background: rgba(24, 24, 27, 0.6);
+  color: var(--bar-fg);
+  user-select: none;
+}
+.empty .icon { width: 36px; height: 36px; color: var(--bar-muted); }
+.empty p { margin: 0; }
+
+kbd {
+  font-family: inherit;
+  font-size: 11px;
+  padding: 1px 5px;
+  border: 1px solid rgba(161, 161, 170, 0.5);
+  border-radius: 4px;
+}
+
+/* ---------- オーバーレイ類 ---------- */
+.drop-overlay {
+  position: absolute;
+  inset: 8px;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--accent);
+  border-radius: 8px;
+  background: rgba(99, 102, 241, 0.25);
+  color: #fff;
+  font-size: 15px;
+  pointer-events: none;
+}
+
+.toast {
+  position: absolute;
+  z-index: 30;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: #e5484d;
+  color: #fff;
+}
+
+.through-badge {
+  position: absolute;
+  z-index: 30;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bar-bg);
+  color: var(--bar-fg);
+  font-size: 12px;
+  animation: badge-shrink 0.3s 3s forwards;
+}
+.through-badge span { overflow: hidden; white-space: nowrap; }
+@keyframes badge-shrink {
+  to { padding: 4px; opacity: 0.6; }
+}
+.through-badge { --w: 1; }
+.through-badge span { animation: badge-text 0.3s 3s forwards; max-width: 300px; }
+@keyframes badge-text {
+  to { max-width: 0; }
+}
+
+/* ---------- 右クリックメニュー ---------- */
+.menu {
+  position: fixed;
+  z-index: 40;
+  min-width: 220px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border-radius: 8px;
+  background: var(--bar-bg);
+  color: var(--bar-fg);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  user-select: none;
+}
+.menu li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 10px 6px 26px;
+  border-radius: 5px;
+  position: relative;
+}
+.menu li:not(.sep):hover { background: rgba(255, 255, 255, 0.1); }
+.menu li.checked::before { content: "✓"; position: absolute; left: 9px; color: #a5b4fc; }
+.menu li.sep { height: 1px; padding: 0; margin: 4px 6px; background: rgba(255, 255, 255, 0.12); }
+.menu li.recent { color: var(--bar-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.menu kbd { border: none; color: var(--bar-muted); padding: 0; }
+
+/* ---------- 枠のないウィンドウのリサイズ用 ---------- */
+.resize { position: absolute; z-index: 50; }
+.through .resize { display: none; }
+.resize-n, .resize-s { left: 8px; right: 8px; height: 5px; cursor: ns-resize; }
+.resize-e, .resize-w { top: 8px; bottom: 8px; width: 5px; cursor: ew-resize; }
+.resize-n { top: 0; } .resize-s { bottom: 0; }
+.resize-e { right: 0; } .resize-w { left: 0; }
+.resize-ne, .resize-nw, .resize-se, .resize-sw { width: 10px; height: 10px; }
+.resize-ne { top: 0; right: 0; cursor: nesw-resize; }
+.resize-sw { bottom: 0; left: 0; cursor: nesw-resize; }
+.resize-nw { top: 0; left: 0; cursor: nwse-resize; }
+.resize-se { bottom: 0; right: 0; cursor: nwse-resize; }
+
+/* ---------- タブ ---------- */
+.tabs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 180px;
+  height: 26px;
+  padding: 0 2px 0 10px;
+  border-radius: 6px;
+  color: var(--bar-muted);
+  flex: 0 1 auto;
+  min-width: 60px;
+}
+.tab:hover { background: rgba(255, 255, 255, 0.06); }
+.tab.active { background: rgba(255, 255, 255, 0.12); color: var(--bar-fg); }
+.tab-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab-close { min-width: 20px; height: 20px; opacity: 0; }
+.tab:hover .tab-close, .tab.active .tab-close { opacity: 1; }
+.tab-close .icon { width: 12px; height: 12px; }
+.bar .page { white-space: nowrap; font-size: 12px; }
+button:disabled { opacity: 0.35; background: none; }
+
+.tab-view { position: absolute; inset: 0; }
+.tab-view.hidden { visibility: hidden; pointer-events: none; }
+
+/* ---------- 付箋 ---------- */
+.markers { position: absolute; top: 0; bottom: 0; right: 10px; width: 0; z-index: 5; }
+.marker {
+  position: absolute;
+  right: 0;
+  min-width: 18px;
+  height: 16px;
+  padding: 0;
+  border-radius: 3px 0 0 3px;
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.7);
+  opacity: 0.85;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: min-width 0.1s, opacity 0.1s;
+}
+.marker:hover { opacity: 1; min-width: 26px; background-blend-mode: normal; }
+.through .markers { opacity: 0.5; }
+
+.panel {
+  position: absolute;
+  z-index: 40;
+  top: 40px;
+  right: 8px;
+  width: min(320px, calc(100% - 16px));
+  max-height: 60%;
+  overflow: auto;
+  padding: 6px;
+  border-radius: 8px;
+  background: var(--bar-bg);
+  color: var(--bar-fg);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.panel-add {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 0 8px;
+  box-sizing: border-box;
+}
+.panel-add kbd { margin-left: auto; border: none; color: var(--bar-muted); }
+.panel-empty { margin: 8px; color: var(--bar-muted); font-size: 12px; }
+.panel ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.panel li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 2px 2px 8px;
+  border-radius: 6px;
+}
+.panel li:hover { background: rgba(255, 255, 255, 0.08); }
+.panel li button { min-width: 24px; height: 24px; opacity: 0; }
+.panel li:hover button { opacity: 1; }
+.panel li button .icon { width: 13px; height: 13px; }
+.panel .dot {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.7);
+}
+.panel .label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.panel .where { color: var(--bar-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.panel input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  padding: 2px 6px;
+  outline: none;
+}
+
+.toast.info { background: var(--bar-bg); color: var(--bar-fg); pointer-events: none; }
+
+/* ---------- エラー表示 (透明ウィンドウが見えなくならないよう必ず不透明に描く) ---------- */
+.crash {
+  position: fixed;
+  inset: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  border-radius: 8px;
+  background: rgba(24, 24, 27, 0.94);
+  color: var(--bar-fg);
+  text-align: center;
+}
+.crash-title { margin: 0; font-size: 15px; }
+.crash-message {
+  margin: 0;
+  max-width: 100%;
+  color: var(--bar-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.crash-actions { display: flex; gap: 8px; margin-top: 8px; }
+.crash-actions button, .empty .retry {
+  padding: 0 14px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.crash-actions button:hover, .empty .retry:hover { background: rgba(255, 255, 255, 0.2); }
+
+/* タブがはみ出しているとき、左右の端を薄くして続きがあることを示す */
+.tabs { mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%); padding: 0 8px; }
+
+/* ---------- ネガポジ反転 (PDF / Markdown) ----------
+   背景・文字・画像を含めてページ全体の色を反転する。
+   白背景を消すモードと組み合わせると、透明な背景に白い文字だけが浮かぶ */
+.invert .md-page,
+.invert .pdf-page canvas { filter: invert(1); }
+/* PDF のダーク表示 (色相を保った反転) と重ねたときは、ダーク表示の上からさらに反転する */
+.dark.invert .pdf-page canvas { filter: invert(1) hue-rotate(180deg) invert(1); }
